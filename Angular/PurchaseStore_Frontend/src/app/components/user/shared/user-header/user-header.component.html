@@ -1,0 +1,91 @@
+<!-- src/app/components/user/shared/user-header/user-header.component.html -->
+<header class="user-header shadow-sm py-2">
+  <div class="container-fluid">
+    <div class="row align-items-center gx-3">
+
+      <!-- left: logo -->
+      <div class="col-auto d-flex align-items-center">
+        <a routerLink="/" class="d-inline-block">
+          <img class="brand-logo" src="assets/logo.jpg" alt="Brand logo" />
+        </a>
+      </div>
+
+      <!-- address next to logo -->
+      <div class="col-auto d-flex flex-column address-block">
+        <button class="btn btn-link p-0 text-dark fw-semibold d-flex align-items-center gap-1 location-btn">
+          <mat-icon>place</mat-icon>
+          <span>Update Location</span>
+        </button>
+        <small class="text-muted">Delivering to NewDelhi 11001</small>
+      </div>
+
+      <!-- center: search (takes remaining space and centers) -->
+      <div class="col search-col d-flex justify-content-center">
+        <div class="search-wrapper w-100" style="max-width:700px;">
+          <div class="input-group">
+            <input type="text" class="form-control" placeholder="Search PurchaseStore.in" />
+            <button class="btn btn-outline-secondary" type="button" backgroundColor="white">
+              <mat-icon>search</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: language dropdown + auth/profile -->
+      <div class="col-auto d-flex align-items-center gap-3">
+
+        <!-- language - nicer visual dropdown (ngbDropdown) -->
+        <div ngbDropdown class="language-dropdown me-2">
+          <button class="btn btn-sm btn-outline-dark d-flex align-items-center gap-2 px-3" ngbDropdownToggle
+            aria-haspopup="true" aria-expanded="false" type="button">
+            <span class="fi fi-in"></span>
+            <span class="ms-1">Language</span>
+          </button>
+
+          <div ngbDropdownMenu class="language-menu shadow-sm p-2">
+            <button ngbDropdownItem class="language-item d-flex align-items-center gap-2">
+              <span class="fi fi-in"></span>
+              <div>
+                <div class="fw-semibold">English (IN)</div>
+                <small class="text-muted">English — India</small>
+              </div>
+            </button>
+
+            <button ngbDropdownItem class="language-item d-flex align-items-center gap-2 mt-1">
+              <span class="fi fi-us"></span>
+              <div>
+                <div class="fw-semibold">English (US)</div>
+                <small class="text-muted">English — United States</small>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- auth buttons or profile -->
+        <ng-container *ngIf="!isLoggedIn; else loggedTpl">
+          <div class="auth-buttons d-flex gap-2">
+            <button class="btn btn-outline-dark btn-sm" routerLink="/user-login">Login</button>
+            <button class="btn btn-dark btn-sm" routerLink="/user-signup">Sign Up</button>
+          </div>
+        </ng-container>
+
+        <ng-template #loggedTpl>
+          <div ngbDropdown class="d-flex align-items-center">
+            <button class="btn btn-link d-flex align-items-center gap-0 p-0" ngbDropdownToggle>
+              <mat-icon class="profile-icon">person</mat-icon>
+              <span class="fw-semibold">{{ userName }}</span>
+            </button>
+
+            <div ngbDropdownMenu class="dropdown-menu-end">
+              <a class="dropdown-item" routerLink="/user/profile">My Profile</a>
+              <a class="dropdown-item" routerLink="/user/address">My Address</a>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item text-danger" (click)="logout()">Logout</button>
+            </div>
+          </div>
+        </ng-template>
+
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,65 @@
+<div class="container user-home py-4">
+
+  <!-- Header -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+      <h3 class="fw-bold mb-0 text-dark">Our Products</h3>
+      <small class="text-muted">Choose from our best picks</small>
+    </div>
+
+    <div class="col-md-6 text-end">
+      <mat-form-field appearance="outline" class="search-field">
+        <input matInput placeholder="Search for delicious food...">
+        <button mat-icon-button matSuffix aria-label="Search">
+          <mat-icon>search</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center py-5">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p class="mt-3 text-muted">Fetching products...</p>
+  </div>
+
+  <!-- Grid of Material cards -->
+  <div class="row g-4" *ngIf="!loading && pagedProducts?.length">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3" *ngFor="let p of pagedProducts; trackBy: trackById">
+      <mat-card class="product-card mat-elevation-z3">
+        <div class="img-wrap">
+          <img mat-card-image [src]="getImageSrc(p)" alt="{{ p.ProductName }}">
+        </div>
+
+        <mat-card-content>
+          <h4 class="mb-1">{{ p.ProductName }}</h4>
+          <p class="text-muted small mb-2">{{ p.ProductDescription }}</p>
+        </mat-card-content>
+
+        <mat-card-actions class="d-flex justify-content-between align-items-center">
+          <div class="price">₹ {{ p.UnitPrice || 0 | number: '1.0-0' }}</div>
+          <button mat-flat-button color="primary" class="add-cart-btn" (click)="addToCart(p)">
+            <mat-icon>shopping_cart</mat-icon>
+            &nbsp;Add to Cart
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- empty -->
+  <div *ngIf="!loading && (!products || products.length === 0)" class="text-center py-5 text-muted">
+    <mat-icon style="font-size:48px">shopping_bag</mat-icon>
+    <h5>No products found</h5>
+    <p>Try searching with a different keyword.</p>
+  </div>
+
+  <!-- paginator -->
+  <div class="d-flex justify-content-center mt-4" *ngIf="!loading && products?.length">
+    <mat-paginator [length]="filteredProducts.length"
+                   [pageSize]="pageSize"
+                   [pageSizeOptions]="pageSizeOptions"
+                   (page)="onPageChange($event)">
+    </mat-paginator>
+  </div>
+</div>

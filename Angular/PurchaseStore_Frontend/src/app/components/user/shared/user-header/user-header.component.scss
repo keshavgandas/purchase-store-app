@@ -1,0 +1,95 @@
+.user-header {
+  background: #d2a97a; /* lighter burlywood */
+  .brand-logo {
+    width: 90px;
+    height: auto;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  .address-block {
+    .location-btn { color: #222; font-weight: 600; }
+    small { font-size: 0.85rem; color: #4b4b4b; }
+  }
+
+  .search-col {
+    .search-wrapper {
+      .input-group {
+        border-radius: 5px;
+        overflow: hidden;
+        input { border: none; }
+        // button { border: none; background: transparent; }
+      }
+    }
+  }
+
+  .profile-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .auth-buttons .btn { min-width: 80px; }
+}
+
+/* language dropdown styling */
+.language-dropdown {
+  .btn {
+    border-radius: 999px;
+    height: 38px;
+    background: rgba(255,255,255,0.85);
+    color: #2b2b2b;
+    box-shadow: none;
+  }
+
+  .caret-icon {
+    font-size: 20px;
+    margin-left: 6px;
+    color: #555;
+  }
+
+  .language-menu {
+    min-width: 220px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+
+  .language-item {
+    padding: 8px 10px;
+    border-radius: 6px;
+    transition: background .15s ease;
+    width: 100%;
+    text-align: left;
+
+    &:hover {
+      background: rgba(0,0,0,0.03);
+    }
+
+    .fi {
+      width: 28px;
+      height: 18px;
+      display: inline-block;
+      object-fit: cover;
+      border-radius: 2px;
+    }
+
+    .fw-semibold { font-weight: 600; }
+    small.text-muted { font-size: 0.8rem; color: #777; }
+  }
+}
+.profile-icon {
+  font-size: 36px;
+  color: #333;
+  transition: color 0.2s ease;
+}
+
+button:hover .profile-icon {
+  color: #000; /* subtle hover effect */
+}
+
+.fw-semibold {
+  font-size: 15px;
+}
+
