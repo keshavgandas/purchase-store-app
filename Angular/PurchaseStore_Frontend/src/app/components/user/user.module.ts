@@ -12,16 +12,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { UserRoutingModule } from './user-routing.module';
 import { UserLayoutComponent } from './pages/user-layout/user-layout.component';
 import { HomepageComponent } from './pages/homepage/homepage.component';
-import { UserHeaderComponent } from './shared/user-header/user-header.component';
 import { UserFooterComponent } from './shared/user-footer/user-footer.component';
 import { MenubarComponent } from './pages/menubar/menubar.component';
 import { MaterialModule } from 'src/app/material.module';
 import { SelectSubcategoryDirective } from 'src/app/directives/select-subcategory.directive';
+import { SharedModule } from '../shared/shared.module';
 
 @NgModule({
   declarations: [
     UserLayoutComponent,
-    UserHeaderComponent,
     UserFooterComponent,
     MenubarComponent,
     HomepageComponent,
@@ -38,10 +37,11 @@ import { SelectSubcategoryDirective } from 'src/app/directives/select-subcategor
     MatPaginatorModule,
     MatProgressSpinnerModule,
     MatInputModule,
-    MatFormFieldModule
+    MatFormFieldModule,
+    SharedModule
   ],
   exports: [
-    SelectSubcategoryDirective // optional if used outside
+    SelectSubcategoryDirective
   ]
 })
 export class UserModule { }

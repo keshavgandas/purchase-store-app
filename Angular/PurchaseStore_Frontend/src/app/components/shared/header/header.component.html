@@ -64,8 +64,10 @@
         <!-- auth buttons or profile -->
         <ng-container *ngIf="!isLoggedIn; else loggedTpl">
           <div class="auth-buttons d-flex gap-2">
-            <button class="btn btn-outline-dark btn-sm" routerLink="/user-login">Login</button>
-            <button class="btn btn-dark btn-sm" routerLink="/user-signup">Sign Up</button>
+            <!-- 🔁 updated route -->
+            <button class="btn btn-dark btn-sm" routerLink="/admin/login">
+              Login
+            </button>
           </div>
         </ng-container>
 

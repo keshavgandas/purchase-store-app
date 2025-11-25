@@ -3,19 +3,18 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
-  selector: 'app-user-header',
-  templateUrl: './user-header.component.html',
-  styleUrls: ['./user-header.component.scss']
+  selector: 'app-header',                          // ✅ generic selector
+  templateUrl: './header.component.html',
+  styleUrls: ['./header.component.scss']
 })
-export class UserHeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit {
 
-  isLoggedIn: boolean = false;
-  userName: string = '';
+  isLoggedIn = false;
+  userName = '';
 
   constructor(private router: Router, private toastr: ToastrService) {}
 
   ngOnInit(): void {
-    // simulate login check; replace with your actual auth logic
     const user = localStorage.getItem('user');
     if (user) {
       this.isLoggedIn = true;
