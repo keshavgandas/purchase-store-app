@@ -1,0 +1,81 @@
+<div class="container py-5 cart-page">
+  <div class="row">
+    <div class="col-md-8">
+      <h2 class="mb-4">🛒 Your Cart</h2>
+      
+      <div class="cart-items-list" *ngIf="(cartItems$ | async) as items; else emptyCart">
+        <mat-card class="cart-item-card mb-3" *ngFor="let item of items">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <img [src]="getImageSrc(item)" alt="{{ item.ProductName }}" class="item-img me-3" style="width: 80px; height: 80px; object-fit: cover;">
+              <div>
+                <h4 class="mb-0">{{ item.ProductName }}</h4>
+                <button mat-button color="warn" class="p-0 mt-1" style="line-height: 1.5;" (click)="decrementQuantity(item)">
+                    <mat-icon style="font-size: 18px; width: 18px; height: 18px;">delete</mat-icon> Remove
+                </button>
+              </div>
+            </div>
+            
+            <div class="d-flex align-items-center">
+              <div class="me-4 d-flex align-items-center">
+                <button mat-icon-button color="warn" (click)="decrementQuantity(item)" [disabled]="item.quantity <= 1">
+                  <mat-icon>remove</mat-icon>
+                </button>
+                <span class="mx-2 fw-bold">{{ item.quantity }}</span>
+                <button mat-icon-button color="primary" (click)="incrementQuantity(item)">
+                  <mat-icon>add</mat-icon>
+                </button>
+              </div>
+
+              <div class="price fw-bold text-end">
+                ₹{{ item.UnitPrice * item.quantity | number: '1.2-2' }}
+              </div>
+              
+            </div>
+          </div>
+        </mat-card>
+        
+        <div class="text-center mt-4">
+          <button mat-flat-button color="accent" routerLink="/home">+ Add More Items</button>
+        </div>
+      </div>
+      
+      <ng-template #emptyCart>
+        <mat-card class="p-5 text-center text-muted">
+          <mat-icon style="font-size: 48px; height: 48px; width: 48px;">shopping_cart</mat-icon>
+          <h3>Your cart is empty!</h3>
+          <p>Time to order some delicious food.</p>
+          <button mat-flat-button color="primary" routerLink="/home">Go to Products</button>
+        </mat-card>
+      </ng-template>
+    </div>
+
+    <div class="col-md-4">
+      <mat-card class="bill-details-card mat-elevation-z3 sticky-top">
+        <h3 class="mb-3">Bill Details</h3>
+        <hr>
+        
+        <div class="d-flex justify-content-between mb-2">
+          <span>Item(s) Total</span>
+          <span class="fw-bold">₹{{ cartSubtotal$ | async | number: '1.2-2' }}</span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-3">
+          <span>Taxes & Charges</span>
+          <span class="fw-bold">₹{{ taxesAndCharges | number: '1.2-2' }}</span>
+        </div>
+        
+        <hr>
+
+        <div class="d-flex justify-content-between total-row">
+          <span class="fw-bold fs-5">Total</span>
+          <span class="fw-bold fs-5 text-success">₹{{ totalAmount$ | async | number: '1.2-2' }}</span>
+        </div>
+
+        <button mat-flat-button color="primary" class="w-100 mt-4" disabled>
+          Proceed to Checkout
+        </button>
+      </mat-card>
+    </div>
+  </div>
+</div>

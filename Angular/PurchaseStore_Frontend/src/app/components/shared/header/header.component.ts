@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ApiService } from 'src/app/services/api.service';
+import { Observable } from 'rxjs'; // 🌟 REQUIRED FOR CART 🌟
+import { CartService } from 'src/app/services/cart.service'; // 🌟 REQUIRED FOR CART 🌟
 
 interface UserProfile {
   FirstName: string;
@@ -26,15 +28,21 @@ export class HeaderComponent implements OnInit {
   profile: UserProfile | null = null;
   profileLoading = false;
 
+  // 🌟 NEW: Cart Observable 🌟
+  cartItemCount$!: Observable<number>;
+
   constructor(
     private router: Router,
     private toastr: ToastrService,
-    private api: ApiService,          // ✅ NEW
-    private modalService: NgbModal    // ✅ NEW
+    private api: ApiService,
+    private modalService: NgbModal,
+    private cartService: CartService // 🌟 INJECT CART SERVICE 🌟
   ) {}
 
   ngOnInit(): void {
     this.checkAuth();
+    // 🌟 NEW: Initialize cart observable 🌟
+    this.cartItemCount$ = this.cartService.cartCount$;
   }
 
   private checkAuth(): void {
@@ -98,10 +106,10 @@ export class HeaderComponent implements OnInit {
     this.router.navigate(['/admin/login']);
   }
 
-  // ✅ NEW: "My Profile" click handler
+  // "My Profile" click handler
   openProfile(modalTpl: TemplateRef<any>, event?: MouseEvent) {
     if (event) {
-      event.preventDefault(); // dropdown link ka default mat chalao
+      event.preventDefault(); 
     }
 
     this.profileLoading = true;

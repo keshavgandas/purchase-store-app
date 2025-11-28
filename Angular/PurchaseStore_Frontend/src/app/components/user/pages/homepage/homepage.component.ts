@@ -1,9 +1,12 @@
+// src/app/components/user/pages/homepage/homepage.component.ts
+
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, Observable } from 'rxjs';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
 import { PageEvent } from '@angular/material/paginator';
+import { CartService } from 'src/app/services/cart.service';
 
 @Component({
   selector: 'app-homepage',
@@ -11,37 +14,38 @@ import { PageEvent } from '@angular/material/paginator';
   styleUrls: ['./homepage.component.scss']
 })
 export class HomepageComponent implements OnInit, OnDestroy {
-  products: any[] = [];            // all products returned by API
-  filteredProducts: any[] = [];    // after applying subcategory filter / search
-  pagedProducts: any[] = [];       // current page slice shown in grid
+  products: any[] = [];
+  filteredProducts: any[] = [];
+  pagedProducts: any[] = [];
   loading = false;
 
-  // pagination
+  cartItemCount$!: Observable<number>;
+  cartSubtotal$!: Observable<number>;
+
   pageSize = 12;
   pageIndex = 0;
   pageSizeOptions = [8, 12, 24];
 
-  // subscriptions
   private subQuery!: Subscription;
   private lastSubParam: number | null = null;
 
   constructor(
     private api: ApiService,
     private route: ActivatedRoute,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private cartService: CartService 
   ) {}
 
   ngOnInit(): void {
-    // 1) subscribe to query params changes (subcategory selection)
+    this.cartItemCount$ = this.cartService.cartCount$;
+    this.cartSubtotal$ = this.cartService.cartSubtotal$;
+
     this.subQuery = this.route.queryParams.subscribe(params => {
       const sub = params['sub'];
-      // store last sub param so when products load we can apply it
       this.lastSubParam = sub != null ? +sub : null;
-      // if products already loaded, apply filter; otherwise loadProducts() will apply later
       this.applySubCategoryFilter(this.lastSubParam);
     });
 
-    // 2) load products once
     this.loadProducts();
   }
 
@@ -59,7 +63,6 @@ export class HomepageComponent implements OnInit, OnDestroy {
         } else {
           this.products = [];
         }
-        // apply last requested subcategory (if any)
         this.applySubCategoryFilter(this.lastSubParam);
       },
       error: (err) => {
@@ -72,14 +75,12 @@ export class HomepageComponent implements OnInit, OnDestroy {
     });
   }
 
-  // applies subcategory filter (null => no filter)
   applySubCategoryFilter(subCatId: number | null) {
     if (subCatId) {
       this.filteredProducts = this.products.filter(p => Number(p.SubCatId) === Number(subCatId));
     } else {
       this.filteredProducts = [...this.products];
     }
-    // reset paging and update page slice
     this.pageIndex = 0;
     this.updatePagedProducts();
   }
@@ -89,17 +90,13 @@ export class HomepageComponent implements OnInit, OnDestroy {
     this.pagedProducts = this.filteredProducts.slice(start, start + this.pageSize);
   }
 
-  // paginator event from template
   onPageChange(event: PageEvent | any) {
-    // support both PageEvent and simple event
     this.pageIndex = event.pageIndex ?? 0;
     this.pageSize = event.pageSize ?? this.pageSize;
     this.updatePagedProducts();
-    // scroll to top of product grid on page change (optional)
     window.scrollTo({ top: 150, behavior: 'smooth' });
   }
 
-  // image helper - handle base64 or filesystem path
   getImageSrc(p: any) {
     if (p.ImageData) {
       if ((p.ImageData + '').startsWith('data:')) return p.ImageData;
@@ -107,16 +104,13 @@ export class HomepageComponent implements OnInit, OnDestroy {
     }
     if (p.ImageURL) {
       const fn = (p.ImageURL + '').split(/\\|\//).pop();
-      // your backend should serve images under /images/products/<filename>
       return `http://localhost:7173/images/products/${fn}`;
     }
     return 'assets/images/fallback.png';
   }
 
   addToCart(p: any) {
-    // placeholder: wire your cart service here
-    console.log('Add to cart', p);
-    this.toastr.success(`${p.ProductName} added to cart (demo)`);
+    this.cartService.addToCart(p);
   }
 
   trackById(index: number, item: any) {
