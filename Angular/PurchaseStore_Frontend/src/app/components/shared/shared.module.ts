@@ -7,7 +7,8 @@ import { HeaderComponent } from './header/header.component';
 
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'; // <-- add
+import { NgbDropdownModule, NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
 
 @NgModule({
   declarations: [
@@ -18,7 +19,9 @@ import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
     RouterModule,
     MatIconModule,
     MatButtonModule,
-    NgbDropdownModule
+    MatProgressSpinnerModule,   // <-- add here
+    NgbDropdownModule,
+    NgbModalModule
   ],
   exports: [
     HeaderComponent

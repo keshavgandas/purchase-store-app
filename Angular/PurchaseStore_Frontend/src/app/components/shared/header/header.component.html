@@ -79,7 +79,10 @@
             </button>
 
             <div ngbDropdownMenu class="dropdown-menu-end">
-              <a class="dropdown-item" routerLink="/user/profile">My Profile</a>
+              <!-- ⬇️ routerLink hata ke click handler lagaya -->
+              <button class="dropdown-item" (click)="openProfile(profileModal, $event)">
+                My Profile
+              </button>
               <a class="dropdown-item" routerLink="/user/address">My Address</a>
               <div class="dropdown-divider"></div>
               <button class="dropdown-item text-danger" (click)="logout()">Logout</button>
@@ -91,3 +94,44 @@
     </div>
   </div>
 </header>
+
+<!-- ✅ Profile Modal -->
+<ng-template #profileModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">My Profile</h5>
+    <button type="button" class="btn-close" aria-label="Close"
+            (click)="modal.dismiss('close')"></button>
+  </div>
+
+  <div class="modal-body">
+    <div *ngIf="profileLoading" class="text-center py-3">
+      <mat-spinner diameter="30"></mat-spinner>
+      <p class="mt-2 text-muted">Loading profile...</p>
+    </div>
+
+    <div *ngIf="!profileLoading && profile">
+      <div class="mb-2">
+        <strong>First Name:</strong> {{ profile.FirstName }}
+      </div>
+      <div class="mb-2">
+        <strong>Last Name:</strong> {{ profile.LastName }}
+      </div>
+      <div class="mb-2">
+        <strong>Email:</strong> {{ profile.Email }}
+      </div>
+      <div class="mb-2">
+        <strong>Phone:</strong> {{ profile.PhoneNumber }}
+      </div>
+      <div class="mb-2">
+        <strong>Address:</strong> {{ profile.Address }}
+      </div>
+      <div class="mb-2" *ngIf="profile.RoleId">
+        <strong>Role Id:</strong> {{ profile.RoleId }}
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button class="btn btn-secondary" (click)="modal.close('ok')">Close</button>
+  </div>
+</ng-template>

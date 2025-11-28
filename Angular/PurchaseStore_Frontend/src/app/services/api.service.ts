@@ -16,6 +16,12 @@ export class ApiService {
     return this.http.post<any>(`${this.url}User/InsertOrUpdateUser`, obj)
   }
 
+  getProfile(): Observable<any> {
+    return this.http.get(`${this.url}User/GetProfile`);
+    // agar tumne interceptor lagaya hai jo Authorization header add karta hai
+    // to yaha kuch extra nahi karna
+  }
+
   verifyUser(username: any, password: any): Observable<any>{
     let param = new HttpParams();
     param = param.set('email', username);
