@@ -61,7 +61,7 @@
         </div>
 
         <div class="d-flex justify-content-between mb-3">
-          <span>Taxes & Charges</span>
+          <span>GST (9%)</span>
           <span class="fw-bold">₹{{ taxesAndCharges | number: '1.2-2' }}</span>
         </div>
         
@@ -72,7 +72,7 @@
           <span class="fw-bold fs-5 text-success">₹{{ totalAmount$ | async | number: '1.2-2' }}</span>
         </div>
 
-        <button mat-flat-button color="primary" class="w-100 mt-4" disabled>
+        <button mat-flat-button color="primary" class="w-100 mt-4">
           Proceed to Checkout
         </button>
       </mat-card>
