@@ -48,6 +48,59 @@ namespace PurchaseStore.API.Controllers
             }
         }
 
+        [Authorize]
+        [HttpGet]
+        public IActionResult GetProfile()
+        {
+            var response = new ResponseModel();
+            try
+            {
+                // 1. Token se email claim read karo
+                var email = User.FindFirst(ClaimTypes.Email)?.Value;
+
+                if (string.IsNullOrEmpty(email))
+                {
+                    response.Success = false;
+                    response.Status = "Email claim not found";
+                    return Unauthorized(response);
+                }
+
+                // 2. Existing service se saare users lao, usme se current user filter karo
+                var users = _userService.GetUsers();
+                // 3. Current user filter karo (sirf Email se)
+                var currentUser = users.FirstOrDefault(u =>
+                    string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase));
+
+                if (currentUser == null)
+                {
+                    response.Success = false;
+                    response.Status = "User not found";
+                    return NotFound(response);
+                }
+
+                // 3. Jo fields UI me dikhani hain, unka ek light object bana lo (optional)
+                var profileDto = new
+                {
+                    currentUser.FirstName,
+                    currentUser.LastName,
+                    currentUser.Email,
+                    currentUser.PhoneNumber,
+                    currentUser.Address,
+                    currentUser.RoleId
+                };
+
+                response.Success = true;
+                response.Status = "Ok";
+                response.Result = profileDto;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
 
         [HttpGet]
         public IActionResult AuthenticateUser(string email, string password)
