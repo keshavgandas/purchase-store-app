@@ -33,6 +33,17 @@
 
       <!-- right: language dropdown + auth/profile -->
       <div class="col-auto d-flex align-items-center gap-3">
+        <ng-container *ngIf="(cartItemCount$ | async) as count">
+          <a routerLink="/cart" class="cart-icon-wrapper position-relative text-decoration-none">
+            <button mat-icon-button class="text-dark">
+              <mat-icon>shopping_cart</mat-icon>
+            </button>
+            <span *ngIf="count > 0" class="position-absolute translate-middle badge rounded-pill bg-danger"
+              style="top: 8px; right: 0; font-size: 0.6em; padding: 4px 6px;">
+              {{ count }}
+            </span>
+          </a>
+        </ng-container>
 
         <!-- language - nicer visual dropdown (ngbDropdown) -->
         <div ngbDropdown class="language-dropdown me-2">
@@ -99,8 +110,7 @@
 <ng-template #profileModal let-modal>
   <div class="modal-header">
     <h5 class="modal-title">My Profile</h5>
-    <button type="button" class="btn-close" aria-label="Close"
-            (click)="modal.dismiss('close')"></button>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('close')"></button>
   </div>
 
   <div class="modal-body">
