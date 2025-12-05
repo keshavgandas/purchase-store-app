@@ -1,15 +1,19 @@
 // src/app/services/cart.service.ts
+
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
+import { ApiService } from './api.service'; 
+import { environment } from 'src/environments/environment'; // 👈 Import environment
 
-interface CartItem {
-  Id: number;
+// Interface for Type Safety
+export interface CartItem {
+  Id: number;          // ProductId
+  CartItemId: number;  // Primary Key from DB
   ProductName: string;
   UnitPrice: number;
   quantity: number;
-  // 🌟 FIX: Added image data properties to the CartItem interface 🌟
   ImageURL?: string;
   ImageData?: string;
 }
@@ -18,96 +22,126 @@ interface CartItem {
   providedIn: 'root'
 })
 export class CartService {
-  private cartItemsSubject: BehaviorSubject<CartItem[]>;
-  public cartItems$: Observable<CartItem[]>;
-  public cartCount$: Observable<number>;
-  public cartSubtotal$: Observable<number>;
-
-  constructor(private toastr: ToastrService) {
-    const initialCart = this.loadCartFromStorage();
-    this.cartItemsSubject = new BehaviorSubject<CartItem[]>(initialCart);
-    this.cartItems$ = this.cartItemsSubject.asObservable();
-
-    this.cartCount$ = this.cartItems$.pipe(
-      map(items => items.reduce((count, item) => count + item.quantity, 0))
-    );
-
-    this.cartSubtotal$ = this.cartItems$.pipe(
-      map(items => items.reduce((total, item) => total + (item.UnitPrice * item.quantity), 0))
-    );
-  }
   
-  // 🌟 FIX: Added Reusable Image Logic (Exact code from homepage) 🌟
-  getImageSrc(p: any): string {
-    if (p.ImageData) {
-      if ((p.ImageData + '').startsWith('data:')) return p.ImageData;
-      return 'data:image/png;base64,' + p.ImageData;
-    }
-    if (p.ImageURL) {
-      const fn = (p.ImageURL + '').split(/\\|\//).pop();
-      return `http://localhost:7173/images/products/${fn}`;
-    }
-    return 'assets/images/fallback.png';
+  // State Management
+  private cartItemsSubject = new BehaviorSubject<CartItem[]>([]);
+  public cartItems$ = this.cartItemsSubject.asObservable();
+
+  public cartCount$ = new BehaviorSubject<number>(0);
+  public cartSubtotal$ = new BehaviorSubject<number>(0);
+
+  // 🌟 FIX: Use Environment Variable instead of hardcoded string 🌟
+  // Assuming environment.api is "http://localhost:7173/api/"
+  private url = environment.api; 
+
+  constructor(
+    private http: HttpClient, 
+    private toastr: ToastrService,
+    private api: ApiService 
+  ) {
+    this.loadCart();
   }
 
-  // --- STORAGE METHODS (for persistence across sessions) ---
-  private saveCartToStorage(items: CartItem[]): void {
-    try {
-      localStorage.setItem('user_cart', JSON.stringify(items));
-    } catch (e) {
-      console.error('Error saving cart to local storage', e);
-    }
-  }
+  // --- 1. Load Cart ---
+  loadCart() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
 
-  private loadCartFromStorage(): CartItem[] {
-    try {
-      const cartJson = localStorage.getItem('user_cart');
-      return cartJson ? JSON.parse(cartJson) : [];
-    } catch (e) {
-      console.error('Error loading cart from local storage', e);
-      return [];
-    }
-  }
+    // 🌟 URL Change: `${this.url}Cart/my-cart`
+    this.http.get<any[]>(`${this.url}Cart/my-cart`).subscribe({
+      next: (data) => {
+        const mappedItems: CartItem[] = data.map(item => ({
+          Id: item.ProductId,
+          CartItemId: item.CartItemId,
+          ProductName: item.ProductName,
+          UnitPrice: item.UnitPrice,
+          quantity: item.Quantity,
+          ImageURL: item.ImageURL,
+          ImageData: item.ImageData
+        }));
 
-  // --- CART MANIPULATION METHODS ---
-  addToCart(product: any): void {
-    const currentItems = this.cartItemsSubject.getValue();
-    const existingItemIndex = currentItems.findIndex(item => item.Id === product.Id);
-
-    if (existingItemIndex > -1) {
-      currentItems[existingItemIndex].quantity += 1;
-      this.toastr.info(`Added another ${product.ProductName}`);
-    } else {
-      currentItems.push({
-        Id: product.Id,
-        ProductName: product.ProductName,
-        UnitPrice: product.UnitPrice || 0,
-        quantity: 1,
-        // 🌟 FIX: Include Image properties from the product object 🌟
-        ImageURL: product.ImageURL,
-        ImageData: product.ImageData
-      });
-      this.toastr.success(`${product.ProductName} added to cart`);
-    }
-
-    this.cartItemsSubject.next(currentItems);
-    this.saveCartToStorage(currentItems);
-  }
-
-  // Placeholder for advanced cart controls:
-  updateQuantity(itemId: number, newQuantity: number): void {
-    let currentItems = this.cartItemsSubject.getValue();
-    const item = currentItems.find(i => i.Id === itemId);
-
-    if (item) {
-      if (newQuantity <= 0) {
-        this.toastr.warning(`${item.ProductName} removed from cart.`);
-        currentItems = currentItems.filter(i => i.Id !== itemId);
-      } else {
-        item.quantity = newQuantity;
+        this.updateState(mappedItems);
+      },
+      error: (err) => {
+        console.error('Cart load error', err);
       }
-      this.cartItemsSubject.next(currentItems);
-      this.saveCartToStorage(currentItems);
+    });
+  }
+
+  // --- 2. Add Item ---
+  addToCart(product: any) {
+    const pId = product.Id || product.ProductId;
+    const payload = { ProductId: pId };
+
+    // 🌟 URL Change: `${this.url}Cart/add`
+    this.http.post(`${this.url}Cart/add`, payload).subscribe({
+      next: (res: any) => {
+        this.toastr.success('Cart updated');
+        this.loadCart();
+      },
+      error: (err) => {
+        console.error(err);
+        this.toastr.error('Login required to add items');
+      }
+    });
+  }
+
+  // --- 3. Decrease Quantity ---
+  decreaseQty(product: any) {
+    const pId = product.Id || product.ProductId;
+    const payload = { ProductId: pId };
+
+    // 🌟 URL Change: `${this.url}Cart/decrease-qty`
+    this.http.post(`${this.url}Cart/decrease-qty`, payload).subscribe({
+      next: (res: any) => {
+        this.toastr.info('Quantity updated');
+        this.loadCart();
+      },
+      error: (err) => {
+        this.toastr.error('Error updating cart');
+      }
+    });
+  }
+
+  // --- 4. Remove Full Item ---
+  removeItem(productId: number) {
+     // Backend pe delete endpoint agar banaya hai to wo call karo
+     // Filhal decreaseQty loop ya specific endpoint use kar sakte hain
+     // Humare backend code me shayad humne delete endpoint abhi 'decrease-qty' logic se handle kiya tha (0 hone pe delete)
+     // Agar specific delete chahiye to API me endpoint banana padega.
+     // Abhi ke liye decrease logic hi use karte hain jo 0 pe delete kar deta hai.
+  }
+
+  // --- Helper: State Update ---
+  private updateState(items: CartItem[]) {
+    this.cartItemsSubject.next(items);
+    
+    const count = items.reduce((acc, i) => acc + i.quantity, 0);
+    this.cartCount$.next(count);
+
+    const total = items.reduce((acc, i) => acc + (i.quantity * i.UnitPrice), 0);
+    this.cartSubtotal$.next(total);
+  }
+
+  // --- Helper: Image Source ---
+  getImageSrc(item: any): string {
+    // 1. Base64 check
+    if (item.ImageData) {
+      if ((item.ImageData + '').startsWith('data:')) return item.ImageData;
+      return 'data:image/png;base64,' + item.ImageData;
     }
+
+    // 2. URL check (Dynamic Root)
+    if (item.ImageURL) {
+      if(!item.ImageURL.startsWith('http')) {
+           // Logic: Agar environment.api "http://localhost:7173/api/" hai
+           // To hume "api/" hata ke "images/" jodna hai.
+           const rootUrl = this.url.replace('/api/', '/'); 
+           return `${rootUrl}images/products/${item.ImageURL}`;
+      }
+      return item.ImageURL;
+    }
+
+    return 'assets/images/fallback.png';
   }
 }

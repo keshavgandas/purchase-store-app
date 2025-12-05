@@ -109,14 +109,22 @@ namespace PurchaseStore.API.Controllers
             {
                 var response = new ResponseModel();
                 var result = _userService.AuthenticateUser(email, password);
-                if(!String.IsNullOrEmpty(result.Email))
+
+                // Check if user exists
+                if (result != null && !String.IsNullOrEmpty(result.Email))
                 {
                     var claim = new List<Claim>
                     {
                         new Claim(ClaimTypes.Email, result.Email),
-                        new Claim(ClaimTypes.NameIdentifier, result.FirstName),
-                        new Claim(ClaimTypes.Role, result.RoleName),
+                        
+                        // --- FIX IS HERE (Important) ---
+                        // Pehle yahan result.FirstName tha, ab hum Id bhej rahe hain
+                        new Claim(ClaimTypes.NameIdentifier, result.Id.ToString()),
+                        new Claim("Id", result.Id.ToString()), // Extra safety ke liye
+                        // -------------------------------
 
+                        new Claim(ClaimTypes.NameIdentifier, result.FirstName), // Name dikhane ke liye rakh sakte ho but logic Id pe chalega
+                        new Claim(ClaimTypes.Role, result.RoleName),
                     };
 
                     var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));

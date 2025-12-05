@@ -67,13 +67,17 @@ namespace PurchaseStore.Repository.Implementation
             var userML = new UserModel();
             try
             {
-                var user = _context.Users.Include(x => x.Role).FirstOrDefault(x => x.Email == email && x.Password == password && x.PasswordExpiryDate > currentTime);
-                if(user != null)
+                var user = _context.Users.Include(x => x.Role)
+                    .FirstOrDefault(x => x.Email == email && x.Password == password && x.PasswordExpiryDate > currentTime);
+
+                if (user != null)
                 {
+                    userML.Id = user.Id;  // <--- Ye missing tha!
                     userML.Email = user.Email;
-                    userML.FirstName = user.FirstName; 
+                    userML.FirstName = user.FirstName;
                     userML.LastName = user.LastName;
-                    userML.RoleName = user.Role.RoleName;
+                    // Null check laga dena better hai agar Role null ho sakta hai
+                    userML.RoleName = user.Role != null ? user.Role.RoleName : "";
                 }
                 return userML;
             }

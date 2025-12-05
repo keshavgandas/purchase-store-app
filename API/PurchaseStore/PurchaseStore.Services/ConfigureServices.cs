@@ -37,6 +37,7 @@ namespace PurchaseStore.Services
             services.AddScoped<IRoleRepo, RoleRepo>();
             services.AddScoped<IProductRepo, ProductRepo>();
             services.AddScoped<I_ImageRepo, ImageRepo>();
+            services.AddScoped<ICartRepo, CartRepo>();
 
 
 
@@ -46,6 +47,7 @@ namespace PurchaseStore.Services
             services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IProductService, ProductService>();
             services.AddScoped<I_ImageService, ImageService>();
+            services.AddScoped<ICartService, CartService>();
 
 
 

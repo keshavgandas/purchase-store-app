@@ -3,17 +3,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { CartService } from 'src/app/services/cart.service';
-
-interface CartItem {
-  Id: number;
-  ProductName: string;
-  UnitPrice: number;
-  quantity: number;
-  // 🌟 FIX: Added image data properties for local type safety 🌟
-  ImageURL?: string;
-  ImageData?: string;
-}
+import { CartService, CartItem } from 'src/app/services/cart.service';
 
 @Component({
   selector: 'app-cart',
@@ -27,13 +17,15 @@ export class CartComponent implements OnInit {
   taxesAndCharges: number = 0;
   totalAmount$!: Observable<number>;
 
-  constructor(public cartService: CartService) {} // CartService is injected
+  constructor(public cartService: CartService) {} 
 
   ngOnInit(): void {
+    // Page load hote hi fresh data mango API se
+    this.cartService.loadCart();
+
     this.cartItems$ = this.cartService.cartItems$;
     this.cartSubtotal$ = this.cartService.cartSubtotal$;
 
-    // 🚀 Apply 9% GST dynamically
     this.totalAmount$ = this.cartSubtotal$.pipe(
       map(subtotal => {
         this.taxesAndCharges = subtotal * 0.09;
@@ -42,16 +34,19 @@ export class CartComponent implements OnInit {
     );
   }
 
-  // 🌟 FIX: Call the service's centralized image function 🌟
   getImageSrc(item: any): string {
     return this.cartService.getImageSrc(item);
   }
 
+  // --- UPDATE: Call API Methods ---
+  
   decrementQuantity(item: CartItem): void {
-    this.cartService.updateQuantity(item.Id, item.quantity - 1);
+    // Service ka naya method call karo
+    this.cartService.decreaseQty(item);
   }
 
   incrementQuantity(item: CartItem): void {
-    this.cartService.updateQuantity(item.Id, item.quantity + 1);
+    // AddToCart hi backend par +1 karta hai
+    this.cartService.addToCart(item);
   }
 }

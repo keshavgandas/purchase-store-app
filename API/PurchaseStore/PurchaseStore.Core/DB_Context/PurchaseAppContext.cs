@@ -17,6 +17,9 @@ namespace PurchaseStore.Core.DB_Context
         public DbSet<Category> Categories { get; set; }
 
         public DbSet<SubCategory> SubCategories { get; set; }
+        // Existing DbSets ke neeche add karein
+        public DbSet<Cart> Carts { get; set; }
+        public DbSet<CartItem> CartItems { get; set; }
 
 
         public void OnModelCreating(ModelBuilder builder)
