@@ -21,6 +21,8 @@ namespace PurchaseStore.Core.DB_Context
         public DbSet<Cart> Carts { get; set; }
         public DbSet<CartItem> CartItems { get; set; }
 
+        public DbSet<Order> Orders { get; set; }
+
 
         public void OnModelCreating(ModelBuilder builder)
         {
