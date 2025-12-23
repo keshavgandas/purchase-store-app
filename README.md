@@ -141,13 +141,6 @@ sqlcmd -S <SERVER_NAME> -i ./sql/FoodApp.sql
 
 ---
 
-## 👨‍💻 Author
-
-**Gourav Rathi** — Full Stack Developer
-GitHub: [rathi-java](https://github.com/rathi-java)
-
----
-
 ## 📄 License
 
 MIT
