@@ -4,13 +4,12 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
-import { ApiService } from './api.service'; 
-import { environment } from 'src/environments/environment'; // 👈 Import environment
+import { ApiService } from './api.service';
+import { environment } from 'src/environments/environment';
 
-// Interface for Type Safety
 export interface CartItem {
-  Id: number;          // ProductId
-  CartItemId: number;  // Primary Key from DB
+  Id: number;
+  CartItemId: number;
   ProductName: string;
   UnitPrice: number;
   quantity: number;
@@ -22,32 +21,27 @@ export interface CartItem {
   providedIn: 'root'
 })
 export class CartService {
-  
-  // State Management
+
   private cartItemsSubject = new BehaviorSubject<CartItem[]>([]);
   public cartItems$ = this.cartItemsSubject.asObservable();
 
   public cartCount$ = new BehaviorSubject<number>(0);
   public cartSubtotal$ = new BehaviorSubject<number>(0);
 
-  // 🌟 FIX: Use Environment Variable instead of hardcoded string 🌟
-  // Assuming environment.api is "http://localhost:7173/api/"
-  private url = environment.api; 
+  private url = environment.api;
 
   constructor(
-    private http: HttpClient, 
+    private http: HttpClient,
     private toastr: ToastrService,
-    private api: ApiService 
+    private api: ApiService
   ) {
     this.loadCart();
   }
 
-  // --- 1. Load Cart ---
   loadCart() {
     const token = localStorage.getItem('token');
     if (!token) return;
 
-    // 🌟 URL Change: `${this.url}Cart/my-cart`
     this.http.get<any[]>(`${this.url}Cart/my-cart`).subscribe({
       next: (data) => {
         const mappedItems: CartItem[] = data.map(item => ({
@@ -68,12 +62,10 @@ export class CartService {
     });
   }
 
-  // --- 2. Add Item ---
   addToCart(product: any) {
     const pId = product.Id || product.ProductId;
     const payload = { ProductId: pId };
 
-    // 🌟 URL Change: `${this.url}Cart/add`
     this.http.post(`${this.url}Cart/add`, payload).subscribe({
       next: (res: any) => {
         this.toastr.success('Cart updated');
@@ -86,12 +78,10 @@ export class CartService {
     });
   }
 
-  // --- 3. Decrease Quantity ---
   decreaseQty(product: any) {
     const pId = product.Id || product.ProductId;
     const payload = { ProductId: pId };
 
-    // 🌟 URL Change: `${this.url}Cart/decrease-qty`
     this.http.post(`${this.url}Cart/decrease-qty`, payload).subscribe({
       next: (res: any) => {
         this.toastr.info('Quantity updated');
@@ -103,19 +93,9 @@ export class CartService {
     });
   }
 
-  // --- 4. Remove Full Item ---
-  removeItem(productId: number) {
-     // Backend pe delete endpoint agar banaya hai to wo call karo
-     // Filhal decreaseQty loop ya specific endpoint use kar sakte hain
-     // Humare backend code me shayad humne delete endpoint abhi 'decrease-qty' logic se handle kiya tha (0 hone pe delete)
-     // Agar specific delete chahiye to API me endpoint banana padega.
-     // Abhi ke liye decrease logic hi use karte hain jo 0 pe delete kar deta hai.
-  }
-
-  // --- Helper: State Update ---
   private updateState(items: CartItem[]) {
     this.cartItemsSubject.next(items);
-    
+
     const count = items.reduce((acc, i) => acc + i.quantity, 0);
     this.cartCount$.next(count);
 
@@ -123,23 +103,27 @@ export class CartService {
     this.cartSubtotal$.next(total);
   }
 
-  // --- Helper: Image Source ---
+  /**
+   * UPDATED IMAGE SOURCE LOGIC
+   * Extracts filename from absolute system paths like 'D:\...\pizza1.jpeg'
+   * and maps them to standard web URLs.
+   */
+  // src/app/services/cart.service.ts
+
   getImageSrc(item: any): string {
-    // 1. Base64 check
+    // 1. Check for Base64 data first
     if (item.ImageData) {
-      if ((item.ImageData + '').startsWith('data:')) return item.ImageData;
-      return 'data:image/png;base64,' + item.ImageData;
+      return (item.ImageData + '').startsWith('data:') ? item.ImageData : 'data:image/png;base64,' + item.ImageData;
     }
 
-    // 2. URL check (Dynamic Root)
+    // 2. Process physical path into web URL
     if (item.ImageURL) {
-      if(!item.ImageURL.startsWith('http')) {
-           // Logic: Agar environment.api "http://localhost:7173/api/" hai
-           // To hume "api/" hata ke "images/" jodna hai.
-           const rootUrl = this.url.replace('/api/', '/'); 
-           return `${rootUrl}images/products/${item.ImageURL}`;
-      }
-      return item.ImageURL;
+      // Extracts "pizza1.jpeg" from the string "D:\perkminds\image\products\pizza1.jpeg"
+      const fileName = (item.ImageURL + '').split(/\\|\//).pop();
+
+      // Construct the URL: http://localhost:7173/images/products/pizza1.jpeg
+      const rootUrl = this.url.replace('/api/', '/');
+      return `${rootUrl}images/products/${fileName}`;
     }
 
     return 'assets/images/fallback.png';

@@ -1,11 +1,14 @@
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using PurchaseStore.Services;
 using Serilog;
 using System.Text;
+//for cart Images
+using Microsoft.Extensions.FileProviders;
 
 namespace PurchaseStore.API
 {
@@ -88,6 +91,12 @@ namespace PurchaseStore.API
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+            // for cart images
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(@"D:\perkminds\image\products"),
+                RequestPath = "/images/products"
+            });
 
             app.UseHttpsRedirection();
 
